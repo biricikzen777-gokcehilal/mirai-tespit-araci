@@ -101,7 +101,7 @@ class MiraiDetector:
                     )
 
             # RULE-02: Basarili oturum acilisi
-            if ("Welcome to Alpine" in payload or re.search(r"[~\/]\s*[#\$]", payload)) and not state["compromised"]:
+            if ("Welcome to Alpine" in payload or re.search(r"[~\/]\s*[#\$]", payload)) and not state["compromised"] and (state["failed_logins"] >= 1 or state["last_user_attempt"] in self.default_users):
                 state["compromised"] = True
                 state["compromised_user"] = state["last_user_attempt"] or "admin"
                 self.emit_alert(

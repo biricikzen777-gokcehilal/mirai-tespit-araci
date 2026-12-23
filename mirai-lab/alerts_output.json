@@ -1,6 +1,6 @@
 [
   {
-    "timestamp": "2026-12-23T19:45:55Z",
+    "timestamp": "2026-12-23T19:57:42Z",
     "alert_id": "MIRAI-RULE-01",
     "severity": "MEDIUM",
     "rule_triggered": "RULE-01: Telnet Brute-Force Detected",
@@ -14,7 +14,7 @@
     }
   },
   {
-    "timestamp": "2026-12-23T19:45:55Z",
+    "timestamp": "2026-12-23T19:57:42Z",
     "alert_id": "MIRAI-RULE-02",
     "severity": "HIGH",
     "rule_triggered": "RULE-02: Successful Login After Brute-Force / Default Account",
@@ -29,7 +29,7 @@
     }
   },
   {
-    "timestamp": "2026-12-23T19:45:55Z",
+    "timestamp": "2026-12-23T19:57:42Z",
     "alert_id": "MIRAI-RULE-03",
     "severity": "HIGH",
     "rule_triggered": "RULE-03: Ingress Tool Transfer / Payload Execution",
@@ -43,7 +43,7 @@
     }
   },
   {
-    "timestamp": "2026-12-23T19:45:55Z",
+    "timestamp": "2026-12-23T19:57:42Z",
     "alert_id": "MIRAI-CHAIN-001",
     "severity": "CRITICAL",
     "rule_triggered": "RULE-04: Mirai Infection Kill Chain",
