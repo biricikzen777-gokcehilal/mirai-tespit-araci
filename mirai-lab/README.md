@@ -1,0 +1,69 @@
+﻿# Olay 4: Mirai Botnet Saldırı Simülasyonu ve Davranışsal Tespit Aracı
+
+Bu proje, IoT cihazlarını hedef alan **Mirai Botnet** enfeksiyon zincirini (Telnet Brute-Force $\rightarrow$ Varsayılan Hesapla Sızma $\rightarrow$ Zararlı Yük İndirme) dış ağa kapalı izole bir Docker laboratuvarında simüle etmek ve harici kütüphane gerektirmeyen (zero-dependency) bir Python tespit aracı ile gerçek zamanlı/çevrimdışı olarak tespit etmek amacıyla geliştirilmiştir.
+
+---
+
+## 📁 Proje Yapısı
+
+| Dosya / Klasör | Açıklama |
+| :--- | :--- |
+| OlayAnalizRaporu.pdf | **1. Gün:** Mirai teknik vaka analizi, IOC'ler ve MITRE ATT&CK incelemesi. |
+| docker-compose.yml | **2. Gün:** Saldırgan ve zafiyetli IoT hedefinden oluşan izole Docker ağı. |
+| simulation_steps.md | **2. Gün:** Adım adım saldırı senaryosu ve trafik yakalama dokümantasyonu. |
+| mirai_capture.pcap | **2. Gün:** Simülasyon sırasında yakalanan ham saldırı ağı trafiği. |
+| detection_design.md | **3. Gün:** Tespit aracının mimarisi, kural motoru ve atlatma (evasion) direnci tasarımı. |
+| mirai_detector.py | **4. Gün:** Sıfır bağımlılıklı (Python standart kütüphaneli) PCAP analiz ve alarm aracı. |
+| lerts_output.json | **4. Gün:** Saldırı trafiği analizi sonucunda üretilen yapılandırılmış JSON alarmları. |
+| generate_benign.py & enign_traffic.pcap | **5. Gün:** False-Positive doğrulaması için üretilen zararsız yönetici oturumu trafiği. |
+| alidation_report.md | **5. Gün:** Doğrulama test sonuçları ve False-Positive iyileştirme raporu. |
+
+---
+
+## 🏗️ Laboratuvar Mimarisi
+
+Simülasyon ortamı 172.28.0.0/24 izole köprü ağı üzerinde iki konteynerden oluşur:
+* **Hedef IoT Cihazı (mirai_iot_target - 172.28.0.10):** Zafiyetli Telnet servisi (Port 23) aktif, varsayılan parolalara (dmin:admin, oot:vizxv) sahip Alpine Linux konteyneri.
+* **Saldırgan Makinesi (mirai_attacker - 172.28.0.20):** Brute-force betiğini çalıştıran ve sahte zararlı ikili dosyayı (mirai.arm7) sunan Python/Alpine konteyneri.
+
+---
+
+## 🚀 Kurulum ve Kullanım
+
+### 1. Tespit Aracını Çalıştırma (Çevrimdışı PCAP Analizi)
+mirai_detector.py hiçbir harici Python kütüphanesi (pip paketi) gerektirmez. Doğrudan Python 3 veya Docker ile çalıştırılabilir:
+
+**Python 3 ile:**
+`ash
+python3 mirai_detector.py --pcap mirai_capture.pcap
+`
+
+**Docker ile (Python kurulu olmayan sistemler için):**
+`ash
+docker run --rm -v "\D:\BİRİCİK ZEN AYDOĞUŞ\EĞİTİMLER\UNITVERSE AKADEMİ\SİBER GÜVENLİK\PROJE\Mirai\mirai-lab:/app" -w /app python:3.10-alpine python mirai_detector.py --pcap mirai_capture.pcap
+`
+
+### 2. İzole Laboratuvarı Ayağa Kaldırma
+`ash
+docker compose up -d
+`
+
+---
+
+## 🛡️ Tespit Kuralları ve MITRE ATT&CK Eşleşmesi
+
+| Kural ID | Kural Adı | MITRE ATT&CK | Önem Derecesi | Tetiklenme Koşulu |
+| :--- | :--- | :--- | :---: | :--- |
+| **RULE-01** | Telnet Brute-Force Detected | T1110 | MEDIUM | Aynı kaynak IP'den hedef Port 23'e gelen trafikte $\ge 2$ adet Login incorrect yanıtı. |
+| **RULE-02** | Successful Login After Brute-Force / Default Account | T1078.001 | HIGH | Öncesinde başarısız deneme varsa veya Mirai varsayılan hesap sözlüğündeki kullanıcıyla oturum açılırsa. |
+| **RULE-03** | Ingress Tool Transfer / Payload Execution | T1105 | HIGH | Sızma sonrası wget, curl, 	ftp, /tmp/ yazma veya chmod +x komutlarının tespiti. |
+| **RULE-04** | **Mirai Infection Kill Chain** | T1110, T1078.001, T1105 | **CRITICAL** | Aynı saldırgan IP için RULE-01 + RULE-02 + RULE-03 zincirinin tamamlanması. |
+
+---
+
+## 📊 Doğrulama Sonuçları
+
+| Test Veri Seti | Üretilen Alarm | True Positive | False Positive | False Negative |
+| :--- | :---: | :---: | :---: | :---: |
+| mirai_capture.pcap (Saldırı Trafiği) | 4 | 4 (%100) | 0 | 0 |
+| enign_traffic.pcap (Temiz Yönetici Trafiği) | 0 | - | 0 (%0) | - |
